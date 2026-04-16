@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LenguaBot Pro — ¡El Gran Juego!</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@400;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#FFD700;--pink:#FF6EB4;--blue:#4FC3F7;--green:#69F0AE;
+  --purple:#CE93D8;--orange:#FFB74D;--teal:#26C6DA;--red:#EF5350;
+  --dark:#0A0E1A;--darker:#060910;--white:#F0F8FF;--muted:#8FA8C8;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--dark);color:var(--white);
+  min-height:100vh;overflow-x:hidden;cursor:default;
+}
+
+/* ===================== CANVAS STARS ===================== */
+#starCanvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ===================== SCREENS ===================== */
+.screen{display:none;position:relative;z-index:10;min-height:100vh}
+.screen.active{display:flex}
+
+/* ===================== WELCOME SCREEN ===================== */
+#welcome{
+  flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:30px 20px;gap:0;
+  background:radial-gradient(ellipse at 30% 20%,rgba(78,132,240,.18),transparent 50%),
+             radial-gradient(ellipse at 80% 80%,rgba(255,110,180,.14),transparent 50%);
+}
+.welcome-logo{
+  font-family:'Boogaloo',cursive;
+  font-size:clamp(52px,10vw,110px);
+  line-height:1;
+  background:linear-gradient(135deg,#FFD700 0%,#FF6EB4 40%,#4FC3F7 80%,#69F0AE 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 40px rgba(255,215,0,.3));
+  animation:logoPulse 3s ease-in-out infinite;
+  margin-bottom:8px;
+}
+@keyframes logoPulse{0%,100%{filter:drop-shadow(0 0 30px rgba(255,215,0,.3))}50%{filter:drop-shadow(0 0 60px rgba(255,215,0,.6))}}
+.welcome-sub{
+  font-family:'Fredoka One',cursive;font-size:clamp(14px,3vw,22px);
+  color:var(--teal);letter-spacing:3px;text-transform:uppercase;
+  margin-bottom:30px;
+}
+.mascot{font-size:clamp(80px,14vw,140px);animation:mascotBounce 2s ease-in-out infinite;display:block;margin-bottom:20px;filter:drop-shadow(0 10px 30px rgba(255,215,0,.4))}
+@keyframes mascotBounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-20px) rotate(3deg)}}
+
+.name-card{
+  background:rgba(255,255,255,.05);
+  border:2px solid rgba(255,255,255,.1);
+  border-radius:32px;
+  padding:40px 48px;
+  backdrop-filter:blur(20px);
+  max-width:500px;width:100%;
+  box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);
+  animation:cardSlide .8s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes cardSlide{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+.name-label{font-family:'Fredoka One',cursive;font-size:24px;color:var(--gold);margin-bottom:6px}
+.name-hint{font-size:14px;color:var(--muted);margin-bottom:22px}
+.name-input{
+  width:100%;padding:18px 24px;
+  border-radius:20px;border:3px solid rgba(255,215,0,.3);
+  background:rgba(255,255,255,.07);
+  color:#fff;font-size:22px;font-family:'Fredoka One',cursive;
+  text-align:center;outline:none;
+  transition:.3s ease;letter-spacing:2px;
+}
+.name-input:focus{border-color:var(--gold);background:rgba(255,215,0,.08);box-shadow:0 0 30px rgba(255,215,0,.2)}
+.name-input::placeholder{color:rgba(255,255,255,.25);letter-spacing:1px}
+.btn-start{
+  margin-top:22px;width:100%;padding:20px;
+  border:none;border-radius:20px;
+  background:linear-gradient(135deg,var(--gold),var(--orange));
+  color:#000;font-family:'Boogaloo',cursive;font-size:28px;
+  cursor:pointer;transition:.25s ease;
+  box-shadow:0 10px 40px rgba(255,215,0,.35),inset 0 1px 0 rgba(255,255,255,.3);
+  letter-spacing:1px;
+}
+.btn-start:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 20px 60px rgba(255,215,0,.5)}
+.btn-start:active{transform:translateY(0) scale(.98)}
+
+/* ===================== MAP SCREEN ===================== */
+#map{
+  flex-direction:column;align-items:center;
+  padding:30px 20px 60px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(78,132,240,.12),transparent 60%);
+}
+.map-header{text-align:center;margin-bottom:10px}
+.greeting{
+  font-family:'Boogaloo',cursive;font-size:clamp(26px,5vw,42px);
+  background:linear-gradient(90deg,var(--gold),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.player-stats{
+  display:flex;gap:14px;flex-wrap:wrap;justify-content:center;
+  margin:14px 0 28px;
+}
+.stat-pill{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:999px;padding:10px 20px;
+  font-family:'Fredoka One',cursive;font-size:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.map-title{
+  font-family:'Boogaloo',cursive;font-size:clamp(30px,6vw,56px);
+  text-align:center;margin-bottom:8px;
+  background:linear-gradient(135deg,var(--white),var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.map-subtitle{color:var(--muted);text-align:center;font-size:15px;margin-bottom:36px}
+
+.world-path{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:22px;width:min(1100px,100%);
+}
+.world-node{
+  position:relative;border-radius:28px;
+  padding:28px 22px;cursor:pointer;
+  transition:.35s cubic-bezier(.34,1.56,.64,1);
+  overflow:hidden;border:3px solid transparent;
+  min-height:220px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.world-node::before{
+  content:'';position:absolute;inset:0;
+  background:var(--wbg);opacity:.9;
+}
+.world-node::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 60%);
+}
+.world-node:hover{
+  transform:translateY(-10px) scale(1.03);
+  border-color:var(--wc);
+  box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 40px var(--wglow);
+}
+.world-node>*{position:relative;z-index:2}
+.wn-emoji{font-size:56px;line-height:1;margin-bottom:10px;display:block;transition:.3s ease;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
+.world-node:hover .wn-emoji{transform:scale(1.2) rotate(-5deg)}
+.wn-num{
+  position:absolute;top:16px;right:18px;z-index:3;
+  font-family:'Boogaloo',cursive;font-size:13px;
+  background:rgba(0,0,0,.4);border-radius:999px;padding:4px 12px;
+  color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.1);
+}
+.wn-title{font-family:'Boogaloo',cursive;font-size:26px;margin-bottom:6px;line-height:1.1}
+.wn-desc{font-size:13px;color:rgba(255,255,255,.7);line-height:1.65;flex:1}
+.wn-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:14px;padding:6px 14px;border-radius:999px;
+  background:rgba(0,0,0,.3);font-size:12px;font-weight:900;
+  letter-spacing:.5px;border:1px solid rgba(255,255,255,.15);
+  text-transform:uppercase;
+}
+.wn-stars{font-size:14px;color:var(--gold)}
+.wn-locked{
+  position:absolute;inset:0;z-index:5;
+  background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+  border-radius:25px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;
+  font-family:'Fredoka One',cursive;font-size:18px;color:rgba(255,255,255,.5);
+}
+.wn-locked span{font-size:48px}
+
+/* World colors */
+.w1{--wbg:linear-gradient(135deg,#1a237e,#283593);--wc:#5C6BC0;--wglow:rgba(92,107,192,.4)}
+.w2{--wbg:linear-gradient(135deg,#e65100,#bf360c);--wc:#FF7043;--wglow:rgba(255,112,67,.4)}
+.w3{--wbg:linear-gradient(135deg,#880e4f,#ad1457);--wc:#EC407A;--wglow:rgba(236,64,122,.4)}
+.w4{--wbg:linear-gradient(135deg,#1b5e20,#2e7d32);--wc:#66BB6A;--wglow:rgba(102,187,106,.4)}
+.w5{--wbg:linear-gradient(135deg,#4a148c,#6a1b9a);--wc:#AB47BC;--wglow:rgba(171,71,188,.4)}
+.w6{--wbg:linear-gradient(135deg,#006064,#00838f);--wc:#26C6DA;--wglow:rgba(38,198,218,.4)}
+
+/* ===================== LESSON SCREEN ===================== */
+#lesson{
+  flex-direction:column;align-items:center;justify-content:center;
+  padding:30px 20px;gap:22px;text-align:center;
+  min-height:100vh;
+}
+.lesson-world-badge{
+  font-family:'Fredoka One',cursive;font-size:13px;
+  padding:8px 22px;border-radius:999px;
+  background:var(--wbg2);border:2px solid var(--wc2);
+  color:var(--white);letter-spacing:2px;text-transform:uppercase;
+  animation:badgeIn .5s ease;
+}
+@keyframes badgeIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.lesson-big-icon{font-size:clamp(70px,12vw,110px);animation:lessonFloat 3s ease-in-out infinite}
+@keyframes lessonFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-16px) rotate(4deg)}}
+.lesson-heading{
+  font-family:'Boogaloo',cursive;font-size:clamp(32px,6vw,52px);
+  background:linear-gradient(135deg,var(--gold),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.lesson-panel{
+  width:min(920px,100%);
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:28px;padding:32px;
+  backdrop-filter:blur(16px);
+  box-shadow:0 20px 60px rgba(0,0,0,.4);
+  text-align:left;
+}
+.lesson-text{line-height:1.9;color:#d8eeff;font-size:16px;margin-bottom:20px}
+.lesson-key{
+  background:linear-gradient(135deg,rgba(255,215,0,.1),rgba(255,183,77,.05));
+  border-left:5px solid var(--gold);
+  border-radius:0 16px 16px 0;
+  padding:16px 22px;margin-bottom:22px;
+  font-size:15px;line-height:1.7;
+}
+.lesson-key strong{color:var(--gold)}
+.concept-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.concept-item{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:18px;padding:16px;
+  transition:.2s ease;
+}
+.concept-item:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.concept-item h4{color:var(--gold);margin-bottom:6px;font-family:'Fredoka One',cursive;font-size:16px}
+.concept-item p{font-size:13px;color:var(--muted);line-height:1.65}
+.lesson-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.btn-play{
+  padding:18px 44px;border:none;border-radius:20px;
+  background:linear-gradient(135deg,var(--green),var(--teal));
+  color:#000;font-family:'Boogaloo',cursive;font-size:26px;
+  cursor:pointer;transition:.25s ease;
+  box-shadow:0 10px 40px rgba(105,240,174,.3);
+}
+.btn-play:hover{transform:translateY(-4px);box-shadow:0 20px 60px rgba(105,240,174,.5)}
+.btn-back{
+  padding:18px 30px;border:2px solid rgba(255,255,255,.15);
+  border-radius:20px;background:transparent;
+  color:var(--white);font-family:'Fredoka One',cursive;font-size:18px;
+  cursor:pointer;transition:.25s ease;
+}
+.btn-back:hover{background:rgba(255,255,255,.08)}
+
+/* ===================== GAME SCREEN ===================== */
+#game{
+  flex-direction:column;padding:16px;
+  width:min(1280px,100%);margin:0 auto;
+  background:none;
+}
+/* Animated world bg */
+.world-bg{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:var(--gbg);
+  transition:background 1s ease;
+}
+.world-bg::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 20% 10%,var(--gcolor1),transparent 50%),
+             radial-gradient(ellipse at 80% 90%,var(--gcolor2),transparent 50%);
+}
+#game>*{position:relative;z-index:10}
+
+/* HUD */
+.game-hud{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:10px;margin-bottom:16px;
+  background:rgba(0,0,0,.4);backdrop-filter:blur(12px);
+  border-radius:20px;padding:12px 20px;
+  border:1px solid rgba(255,255,255,.08);
+}
+.hud-left{display:flex;flex-direction:column;gap:6px}
+.hud-world{font-family:'Boogaloo',cursive;font-size:22px;color:var(--gold)}
+.hud-progress-wrap{width:200px;height:10px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden}
+.hud-progress{height:100%;background:linear-gradient(90deg,var(--teal),var(--green));border-radius:999px;transition:.4s ease}
+.hud-center{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hud-pill{
+  background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12);
+  border-radius:999px;padding:8px 18px;
+  font-family:'Fredoka One',cursive;font-size:16px;
+  display:flex;align-items:center;gap:6px;
+  white-space:nowrap;
+}
+.hud-timer{
+  background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.12);
+  border-radius:16px;padding:10px 14px;min-width:150px;
+}
+.timer-row{display:flex;justify-content:space-between;font-weight:900;font-size:14px;margin-bottom:7px}
+.timer-bar-bg{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.timer-bar{height:100%;border-radius:999px;width:100%;transition:width .95s linear,background .3s}
+.timer-num{font-family:'Fredoka One',cursive}
+.hud-right{display:flex;gap:8px;align-items:center}
+.btn-icon{
+  width:42px;height:42px;border:none;border-radius:14px;
+  background:rgba(255,255,255,.08);color:var(--white);
+  font-size:18px;cursor:pointer;transition:.2s ease;
+  display:flex;align-items:center;justify-content:center;
+}
+.btn-icon:hover{background:rgba(255,255,255,.16);transform:scale(1.1)}
+
+/* Game layout */
+.game-body{
+  display:grid;grid-template-columns:1.2fr 1fr;
+  gap:18px;align-items:start;
+}
+.game-panel{
+  background:rgba(5,10,25,.75);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:24px;padding:24px;
+  backdrop-filter:blur(20px);
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+.panel-label{
+  font-family:'Fredoka One',cursive;font-size:14px;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--teal);margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.mission-text{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:14px}
+.fragment-display{
+  background:rgba(255,255,255,.04);
+  border:2px solid rgba(255,255,255,.08);
+  border-radius:20px;padding:24px;
+  font-size:clamp(16px,2.5vw,22px);
+  line-height:2;color:var(--white);
+  white-space:pre-wrap;min-height:140px;
+  display:flex;align-items:center;
+  position:relative;overflow:hidden;
+}
+.fragment-display::before{
+  content:'❝';position:absolute;top:10px;left:14px;
+  font-size:48px;color:rgba(255,215,0,.1);font-family:Georgia,serif;
+}
+.hint-strip{
+  margin-top:14px;
+  background:linear-gradient(135deg,rgba(79,195,247,.08),rgba(38,198,218,.05));
+  border-left:4px solid var(--blue);
+  border-radius:0 14px 14px 0;
+  padding:12px 16px;font-size:14px;line-height:1.7;color:#b3daff;
+}
+.question-box{
+  background:linear-gradient(135deg,rgba(255,215,0,.07),rgba(255,183,77,.04));
+  border:2px solid rgba(255,215,0,.2);
+  border-radius:18px;padding:18px 20px;
+  font-family:'Fredoka One',cursive;font-size:clamp(15px,2.5vw,20px);
+  color:var(--gold);margin-bottom:16px;line-height:1.5;
+  display:flex;align-items:flex-start;gap:10px;
+}
+.q-icon{font-size:24px;flex-shrink:0}
+.options-grid{display:grid;gap:10px}
+.option-btn{
+  background:rgba(255,255,255,.05);
+  border:2px solid rgba(255,255,255,.08);
+  border-radius:16px;padding:14px 18px;
+  cursor:pointer;transition:.22s ease;
+  text-align:left;display:flex;align-items:flex-start;gap:12px;
+  position:relative;overflow:hidden;
+}
+.option-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.05),transparent);
+  opacity:0;transition:.2s ease;
+}
+.option-btn:hover::before{opacity:1}
+.option-btn:hover{
+  transform:translateX(6px);
+  border-color:rgba(255,255,255,.2);
+  background:rgba(255,255,255,.08);
+}
+.option-btn.selected{border-color:var(--gold);background:rgba(255,215,0,.12)}
+.option-btn.correct{
+  border-color:var(--green);background:rgba(105,240,174,.15);
+  animation:correctPop .4s cubic-bezier(.34,1.56,.64,1);
+}
+.option-btn.wrong{border-color:var(--red);background:rgba(239,83,80,.12);animation:wrongShake .4s ease}
+@keyframes correctPop{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.option-letter{
+  width:30px;height:30px;border-radius:50%;
+  background:rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Boogaloo',cursive;font-size:16px;flex-shrink:0;
+  border:1px solid rgba(255,255,255,.12);
+}
+.option-content{flex:1}
+.option-title{font-weight:900;font-size:15px;margin-bottom:3px}
+.option-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.game-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn-answer{
+  flex:1;padding:16px;border:none;border-radius:16px;
+  background:linear-gradient(135deg,var(--gold),var(--orange));
+  color:#000;font-family:'Boogaloo',cursive;font-size:22px;
+  cursor:pointer;transition:.25s ease;
+  box-shadow:0 8px 30px rgba(255,215,0,.3);
+}
+.btn-answer:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(255,215,0,.45)}
+.btn-clear{
+  padding:16px 20px;border:2px solid rgba(255,255,255,.12);
+  border-radius:16px;background:transparent;
+  color:var(--muted);font-family:'Fredoka One',cursive;font-size:16px;cursor:pointer;
+  transition:.2s ease;
+}
+.btn-clear:hover{color:var(--white);border-color:rgba(255,255,255,.25)}
+.side-info{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.info-card{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:14px;padding:14px;
+}
+.info-card h4{
+  font-family:'Fredoka One',cursive;font-size:14px;
+  margin-bottom:7px;display:flex;align-items:center;gap:6px;
+}
+.info-card p{font-size:13px;color:var(--muted);line-height:1.7}
+
+/* ===================== FEEDBACK OVERLAY ===================== */
+.feedback-overlay{
+  display:none;position:fixed;inset:0;z-index:500;
+  align-items:center;justify-content:center;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(12px);
+}
+.feedback-overlay.show{display:flex}
+.feedback-box{
+  background:linear-gradient(145deg,#0d1a2d,#111f38);
+  border-radius:30px;padding:44px 40px;
+  max-width:480px;width:90%;text-align:center;
+  box-shadow:0 40px 100px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.1);
+  animation:fbIn .4s cubic-bezier(.34,1.56,.64,1);
+  border:2px solid rgba(255,255,255,.08);
+}
+@keyframes fbIn{from{transform:scale(.7) translateY(40px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.fb-big{font-size:80px;margin-bottom:10px;animation:fbEmoji .5s ease}
+@keyframes fbEmoji{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1) rotate(0)}}
+.fb-heading{font-family:'Boogaloo',cursive;font-size:40px;margin-bottom:10px}
+.fb-heading.correct-h{background:linear-gradient(135deg,var(--green),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.fb-heading.wrong-h{background:linear-gradient(135deg,var(--red),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.fb-points{
+  font-family:'Fredoka One',cursive;font-size:22px;color:var(--gold);
+  margin-bottom:14px;opacity:0;animation:pointsFade .5s .3s ease forwards;
+}
+@keyframes pointsFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fb-explanation{
+  background:rgba(255,255,255,.05);border-radius:16px;
+  padding:16px 20px;margin-bottom:22px;
+  color:#c8e0ff;font-size:15px;line-height:1.8;text-align:left;
+}
+.fb-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-next{
+  padding:16px 38px;border:none;border-radius:18px;
+  background:linear-gradient(135deg,var(--blue),var(--teal));
+  color:#000;font-family:'Boogaloo',cursive;font-size:22px;
+  cursor:pointer;transition:.25s ease;box-shadow:0 10px 30px rgba(79,195,247,.3);
+}
+.btn-next:hover{transform:translateY(-4px);box-shadow:0 20px 50px rgba(79,195,247,.5)}
+.btn-retry{
+  padding:16px 28px;border:2px solid rgba(255,255,255,.15);
+  border-radius:18px;background:transparent;
+  color:var(--white);font-family:'Fredoka One',cursive;font-size:18px;
+  cursor:pointer;transition:.2s ease;
+}
+.btn-retry:hover{background:rgba(255,255,255,.08)}
+
+/* ===================== WORLD COMPLETE ===================== */
+.world-complete{
+  display:none;position:fixed;inset:0;z-index:600;
+  flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.85);backdrop-filter:blur(20px);
+}
+.world-complete.show{display:flex}
+.wc-trophy{font-size:120px;animation:trophySpin 1s cubic-bezier(.34,1.56,.64,1)}
+@keyframes trophySpin{from{transform:scale(0) rotate(-180deg)}to{transform:scale(1) rotate(0)}}
+.wc-title{
+  font-family:'Boogaloo',cursive;font-size:clamp(40px,8vw,70px);margin-bottom:10px;
+  background:linear-gradient(135deg,var(--gold),var(--orange),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-align:center;animation:wcTitle .6s .4s ease both;
+}
+@keyframes wcTitle{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.wc-score{
+  font-family:'Fredoka One',cursive;font-size:28px;color:var(--gold);
+  margin-bottom:30px;animation:wcTitle .6s .6s ease both;
+}
+.wc-stars{font-size:60px;margin-bottom:30px;letter-spacing:8px;animation:wcTitle .6s .7s ease both}
+.btn-map-return{
+  padding:20px 52px;border:none;border-radius:22px;
+  background:linear-gradient(135deg,var(--gold),var(--orange));
+  color:#000;font-family:'Boogaloo',cursive;font-size:28px;
+  cursor:pointer;transition:.25s ease;
+  box-shadow:0 14px 50px rgba(255,215,0,.4);
+  animation:wcTitle .6s .9s ease both;
+}
+.btn-map-return:hover{transform:translateY(-5px);box-shadow:0 25px 70px rgba(255,215,0,.6)}
+
+/* ===================== PARTICLES / CONFETTI ===================== */
+.confetti-piece{
+  position:fixed;border-radius:3px;z-index:1000;
+  animation:cfall linear forwards;pointer-events:none;
+}
+@keyframes cfall{to{transform:translateY(110vh) rotate(900deg);opacity:0}}
+.particle{position:fixed;border-radius:50%;pointer-events:none;z-index:999;animation:partFade ease forwards}
+@keyframes partFade{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(0)}}
+
+/* ===================== FLOATING LETTERS ===================== */
+.floaty{
+  position:fixed;pointer-events:none;z-index:0;
+  animation:floatRise linear forwards;opacity:.1;user-select:none;
+}
+@keyframes floatRise{0%{transform:translateY(0) rotate(0deg);opacity:.15}100%{transform:translateY(-110vh) rotate(40deg);opacity:0}}
+
+/* ===================== TRANSITIONS ===================== */
+.screen-enter{animation:screenIn .5s ease}
+@keyframes screenIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===================== RESPONSIVE ===================== */
+@media(max-width:800px){
+  .game-body{grid-template-columns:1fr}
+  .world-path{grid-template-columns:1fr 1fr}
+}
+@media(max-width:500px){
+  .world-path{grid-template-columns:1fr}
+  .name-card{padding:28px 24px}
+  .game-hud{flex-direction:column;align-items:flex-start}
+}
+
+/* ===================== SCROLLBAR ===================== */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.04)}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+
+<!-- ============================================================ -->
+<!-- PANTALLA 1: BIENVENIDA / NOMBRE                             -->
+<!-- ============================================================ -->
+<section id="welcome" class="screen active screen-enter">
+  <span class="mascot">🤖</span>
+  <div class="welcome-logo">LenguaBot</div>
+  <div class="welcome-sub">✦ El gran juego de Lengua Castellana ✦</div>
+  <div class="name-card">
+    <div class="name-label">👋 ¡Hola, aventurero!</div>
+    <div class="name-hint">Escribe tu nombre para empezar la aventura</div>
+    <input class="name-input" id="nameInput" type="text" maxlength="18"
+           placeholder="Tu nombre aquí..." autocomplete="off"
+           onkeydown="if(event.key==='Enter')enterGame()"/>
+    <button class="btn-start" onclick="enterGame()">🚀 ¡COMENZAR AVENTURA!</button>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PANTALLA 2: MAPA DE MUNDOS                                  -->
+<!-- ============================================================ -->
+<section id="map" class="screen">
+  <div class="map-header">
+    <div class="greeting" id="greetingText">¡Hola, Héroe!</div>
+    <div class="player-stats">
+      <div class="stat-pill">⭐ <span id="totalScore">0</span> puntos totales</div>
+      <div class="stat-pill">🌍 <span id="worldsUnlocked">1</span> de 6 mundos</div>
+      <div class="stat-pill">🏆 <span id="worldsDone">0</span> completados</div>
+    </div>
+    <div class="map-title">🗺️ Elige tu Mundo</div>
+    <div class="map-subtitle">Cada mundo tiene 5 retos. ¡Supéralos todos para ser el campeón de Lengua!</div>
+  </div>
+
+  <div class="world-path">
+    <div class="world-node w1" id="node1" onclick="openWorld(1)">
+      <div class="wn-num">MUNDO 1</div>
+      <span class="wn-emoji">🔤</span>
+      <div>
+        <div class="wn-title">LetraLand</div>
+        <div class="wn-desc">Identifica vocales y consonantes en palabras y oraciones. ¡Sé el maestro del abecedario!</div>
+        <div class="wn-badge"><span>🎯</span> VOCALES Y CONSONANTES</div>
+        <div class="wn-stars" id="stars1">☆☆☆☆☆</div>
+      </div>
+    </div>
+
+    <div class="world-node w2" id="node2" onclick="openWorld(2)">
+      <div class="wn-num">MUNDO 2</div>
+      <span class="wn-emoji">📝</span>
+      <div>
+        <div class="wn-title">PalabraMágica</div>
+        <div class="wn-desc">Divide palabras en sílabas y encuentra la sílaba tónica. ¡Las palabras esconden magia!</div>
+        <div class="wn-badge"><span>✂️</span> SÍLABAS</div>
+        <div class="wn-stars" id="stars2">☆☆☆☆☆</div>
+      </div>
+      <div class="wn-locked" id="lock2"><span>🔒</span>Completa Mundo 1</div>
+    </div>
+
+    <div class="world-node w3" id="node3" onclick="openWorld(3)">
+      <div class="wn-num">MUNDO 3</div>
+      <span class="wn-emoji">🎨</span>
+      <div>
+        <div class="wn-title">ColorPalabras</div>
+        <div class="wn-desc">Clasifica sustantivos, verbos y adjetivos. ¡Colorea las oraciones con gramática!</div>
+        <div class="wn-badge"><span>🖊️</span> GRAMÁTICA</div>
+        <div class="wn-stars" id="stars3">☆☆☆☆☆</div>
+      </div>
+      <div class="wn-locked" id="lock3"><span>🔒</span>Completa Mundo 2</div>
+    </div>
+
+    <div class="world-node w4" id="node4" onclick="openWorld(4)">
+      <div class="wn-num">MUNDO 4</div>
+      <span class="wn-emoji">📖</span>
+      <div>
+        <div class="wn-title">CuentoAventura</div>
+        <div class="wn-desc">Lee textos cortos y responde preguntas. ¡Conviértete en un súper lector!</div>
+        <div class="wn-badge"><span>🔍</span> COMPRENSIÓN</div>
+        <div class="wn-stars" id="stars4">☆☆☆☆☆</div>
+      </div>
+      <div class="wn-locked" id="lock4"><span>🔒</span>Completa Mundo 3</div>
+    </div>
+
+    <div class="world-node w5" id="node5" onclick="openWorld(5)">
+      <div class="wn-num">MUNDO 5</div>
+      <span class="wn-emoji">✏️</span>
+      <div>
+        <div class="wn-title">OrtoBot</div>
+        <div class="wn-desc">Domina mayúsculas y tildes. ¡La ortografía es tu superpoder secreto!</div>
+        <div class="wn-badge"><span>🏆</span> ORTOGRAFÍA</div>
+        <div class="wn-stars" id="stars5">☆☆☆☆☆</div>
+      </div>
+      <div class="wn-locked" id="lock5"><span>🔒</span>Completa Mundo 4</div>
+    </div>
+
+    <div class="world-node w6" id="node6" onclick="openWorld(6)">
+      <div class="wn-num">MUNDO 6</div>
+      <span class="wn-emoji">🗣️</span>
+      <div>
+        <div class="wn-title">HablaClaro</div>
+        <div class="wn-desc">Usa signos de puntuación como un profesional. ¡El punto final de tu aventura!</div>
+        <div class="wn-badge"><span>💬</span> PUNTUACIÓN</div>
+        <div class="wn-stars" id="stars6">☆☆☆☆☆</div>
+      </div>
+      <div class="wn-locked" id="lock6"><span>🔒</span>Completa Mundo 5</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- PANTALLA 3: LECCIÓN                                         -->
+<!-- ============================================================ -->
+<section id="lesson" class="screen">
+  <div class="lesson-world-badge" id="lessonBadge">MUNDO 1</div>
+  <div class="lesson-big-icon" id="lessonIcon">🔤</div>
+  <div class="lesson-heading" id="lessonTitle">Título</div>
+  <div class="lesson-panel">
+    <p class="lesson-text" id="lessonText"></p>
+    <div class="lesson-key" id="lessonKey"></div>
+    <div class="concept-row" id="lessonConcepts"></div>
+  </div>
+  <div class="lesson-btns">
+    <button class="btn-play" onclick="startGame()">🎮 ¡JUGAR AHORA!</button>
+    <button class="btn-back" onclick="goMap()">← Volver al mapa</button>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- FONDO ANIMADO DEL JUEGO                                     -->
+<!-- ============================================================ -->
+<div class="world-bg" id="worldBg"></div>
+
+<!-- ============================================================ -->
+<!-- PANTALLA 4: JUEGO                                           -->
+<!-- ============================================================ -->
+<section id="game" class="screen">
+  <!-- HUD -->
+  <div class="game-hud">
+    <div class="hud-left">
+      <div class="hud-world" id="hudWorld">LetraLand — Nivel 1/5</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="hud-progress-wrap">
+          <div class="hud-progress" id="hudProgress" style="width:20%"></div>
+        </div>
+        <span style="font-size:12px;color:var(--muted)" id="hudLevelNum">1/5</span>
+      </div>
+    </div>
+    <div class="hud-center">
+      <div class="hud-pill">⭐ <span id="scoreDisp">0</span></div>
+      <div class="hud-pill" id="livesDisp">❤️❤️❤️</div>
+      <div class="hud-timer">
+        <div class="timer-row">
+          <span>⏱️</span>
+          <span class="timer-num" id="timerNum">25</span>
+        </div>
+        <div class="timer-bar-bg">
+          <div class="timer-bar" id="timerBar"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <button class="btn-icon" onclick="toggleSound()" title="Sonido">🔊</button>
+      <button class="btn-icon" onclick="goMap()" title="Mapa">🗺️</button>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="game-body">
+    <!-- LEFT: fragmento -->
+    <div class="game-panel">
+      <div class="panel-label">📖 <span id="missionLabel">Misión del nivel</span></div>
+      <div class="mission-text" id="missionText"></div>
+      <div class="fragment-display" id="fragmentDisplay"></div>
+      <div class="hint-strip" id="hintStrip"></div>
+    </div>
+    <!-- RIGHT: pregunta -->
+    <div class="game-panel">
+      <div class="question-box">
+        <span class="q-icon">🧠</span>
+        <span id="questionText">Pregunta aquí</span>
+      </div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="game-actions">
+        <button class="btn-answer" onclick="checkAnswer()">✔️ Responder</button>
+        <button class="btn-clear" onclick="clearSel()">✕</button>
+      </div>
+      <div class="side-info">
+        <div class="info-card">
+          <h4><span>✍️</span> Recuerda</h4>
+          <p id="rememberText"></p>
+        </div>
+        <div class="info-card">
+          <h4><span>🏅</span> Meta</h4>
+          <p id="goalText"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- FEEDBACK OVERLAY                                            -->
+<!-- ============================================================ -->
+<div class="feedback-overlay" id="feedbackOverlay">
+  <div class="feedback-box">
+    <div class="fb-big" id="fbEmoji">🎉</div>
+    <div class="fb-heading" id="fbHeading">¡Correcto!</div>
+    <div class="fb-points" id="fbPoints">+100 puntos</div>
+    <div class="fb-explanation" id="fbExplanation"></div>
+    <div class="fb-actions">
+      <button class="btn-next" id="btnNext" onclick="nextLevel()">Siguiente ➡️</button>
+      <button class="btn-retry" id="btnRetry" onclick="retryLevel()">Reintentar 🔄</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MUNDO COMPLETADO                                            -->
+<!-- ============================================================ -->
+<div class="world-complete" id="worldComplete">
+  <div class="wc-trophy">🏆</div>
+  <div class="wc-title" id="wcTitle">¡Mundo Completado!</div>
+  <div class="wc-score" id="wcScore">Obtuviste 500 puntos</div>
+  <div class="wc-stars">⭐⭐⭐⭐⭐</div>
+  <button class="btn-map-return" onclick="returnToMap()">🗺️ Volver al Mapa</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- JAVASCRIPT                                                  -->
+<!-- ============================================================ -->
+<script>
+// ============================================================
+// CONSTANTES
+// ============================================================
+const LEVEL_TIME = 25;
+const MAX_LIVES  = 3;
+const LETTERS    = ['A','B','C','D'];
+
+// ============================================================
+// ESTADO GLOBAL
+// ============================================================
+let playerName   = 'Héroe';
+let currentWorld = 1;
+let currentLevel = 0;
+let score        = 0;
+let lives        = MAX_LIVES;
+let selOption    = null;
+let timerInt     = null;
+let timeLeft     = LEVEL_TIME;
+let soundOn      = true;
+let audioCtx     = null;
+let worldScores  = {1:0,2:0,3:0,4:0,5:0,6:0};
+let worldDone    = {1:false,2:false,3:false,4:false,5:false,6:false};
+let unlocked     = 1;
+
+// ============================================================
+// DATOS DE LOS MUNDOS
+// ============================================================
+const WORLDS = {
+1:{
+  name:'LetraLand',icon:'🔤',
+  bg:{bg:'linear-gradient(135deg,#0a0a2e,#0d1345)',c1:'rgba(92,107,192,.2)',c2:'rgba(63,81,181,.15)'},
+  lesson:{
+    badge:'🔤 MUNDO 1 — LetraLand',
+    title:'Vocales y Consonantes',
+    text:'El abecedario tiene 27 letras divididas en dos grupos: las vocales y las consonantes. Las vocales son A, E, I, O, U y pueden sonar solas formando sílabas. Las consonantes son las 22 letras restantes y casi siempre necesitan una vocal para sonar. Conocerlas bien es la base de la lectura y escritura.',
+    key:'🔑 Clave mágica: Si la letra puede sonar sola → ¡es vocal! Si necesita compañía → ¡es consonante!',
+    concepts:[
+      {title:'🌟 Vocales',desc:'A · E · I · O · U. Suenan solas y dan vida a cada sílaba.'},
+      {title:'🔡 Consonantes',desc:'B,C,D,F,G,H... Las 22 restantes del abecedario.'},
+      {title:'✂️ Sílaba',desc:'Grupo de letras que suenan juntas. Siempre incluye una vocal.'},
+      {title:'📝 Palabra',desc:'Conjunto de sílabas con un significado propio.'}
+    ]
+  },
+  levels:[
+    {
+      mission:'¡Misión 1! Analiza la palabra y responde.',
+      fragment:'🍎\n\nM A N Z A N A',
+      hint:'Las vocales son: A, E, I, O, U. ¡Busca cuáles están en esa palabra!',
+      question:'¿Cuáles vocales aparecen en la palabra MANZANA?',
+      options:[
+        {title:'M, N y Z',desc:'Esas son consonantes, no vocales.'},
+        {title:'A (tres veces)',desc:'¡La vocal A aparece 3 veces: M-A-N-Z-A-N-A!'},
+        {title:'Solo la Z',desc:'La Z es consonante.'},
+        {title:'Ninguna vocal',desc:'Toda palabra tiene al menos una vocal.'}
+      ],
+      correct:1,
+      explanation:'¡Genial! MANZANA tiene la vocal A en tres posiciones: M·A·N·Z·A·N·A. Tres veces la misma vocal.',
+      remember:'Las vocales son: A, E, I, O, U.',
+      goal:'Localizar vocales dentro de una palabra.'
+    },
+    {
+      mission:'¡Misión 2! Clasifica esta letra.',
+      fragment:'La letra\n\n  ✨  F  ✨\n\naparece en  F O C A 🐟',
+      hint:'Pregúntate: ¿puede la F sonar sola, o necesita una vocal al lado?',
+      question:'¿La letra F es vocal o consonante?',
+      options:[
+        {title:'Vocal 🎵',desc:'Las vocales suenan solas: A, E, I, O, U.'},
+        {title:'Consonante 🔡',desc:'¡Sí! La F necesita una vocal: FO-CA.'},
+        {title:'Las dos a la vez',desc:'Cada letra pertenece solo a un grupo.'},
+        {title:'No es una letra',desc:'La F sí está en el abecedario.'}
+      ],
+      correct:1,
+      explanation:'¡Correcto! La F es consonante porque necesita una vocal para sonar. En FO-CA, la O le da sonido.',
+      remember:'Si no es A, E, I, O o U → ¡es consonante!',
+      goal:'Diferenciar vocales de consonantes.'
+    },
+    {
+      mission:'¡Misión 3! Cuenta con cuidado.',
+      fragment:'"Mi gato duerme en el sofá." 🐱',
+      hint:'Señala cada A, E, I, O, U que leas. ¡Una por una!',
+      question:'¿Cuántas vocales hay en: "Mi gato duerme en el sofá"?',
+      options:[
+        {title:'5 vocales',desc:'Vuelve a contar más despacio.'},
+        {title:'7 vocales',desc:'Casi, pero hay más.'},
+        {title:'9 vocales',desc:'i·a·o·u·e·e·e·o·á = ¡9 vocales!'},
+        {title:'12 vocales',desc:'Te pasaste un poco.'}
+      ],
+      correct:2,
+      explanation:'¡Excelente! i(Mi)·a(ga)·o(to)·u(due)·e(e)·e(en)·e(el)·o(so)·á(fá) = 9 vocales en total.',
+      remember:'Cada sílaba tiene al menos una vocal.',
+      goal:'Contar vocales en una oración breve.'
+    },
+    {
+      mission:'¡Misión 4! Completa la palabra.',
+      fragment:'El pequeño animal del mar:\n\n  P __ Z  🐟\n\n¿Qué vocal va en el espacio?',
+      hint:'¿Es PEZ, PAZ, PIZ o POZ? Piensa en el pececito...',
+      question:'¿Qué vocal completa correctamente la palabra?',
+      options:[
+        {title:'A → PAZ ☮️',desc:'PAZ existe, pero no es el animal marino.'},
+        {title:'E → PEZ 🐟',desc:'¡PEZ! El animal que nada en el agua.'},
+        {title:'I → PIZ',desc:'PIZ no es una palabra del español.'},
+        {title:'O → POZ',desc:'POZ tampoco existe en español.'}
+      ],
+      correct:1,
+      explanation:'¡Correcto! La vocal E forma PEZ, el pequeño animal acuático. Las vocales cambian el significado.',
+      remember:'Cambiar una vocal puede cambiar completamente una palabra.',
+      goal:'Elegir la vocal adecuada para completar una palabra.'
+    },
+    {
+      mission:'¡Misión final del Mundo 1!',
+      fragment:'Compara:\n\nA) "El oso come miel." 🐻\nB) "Un perro ladra fuerte." 🐕',
+      hint:'Cuenta solo vocales (A,E,I,O,U) en cada oración.',
+      question:'¿Cuál oración tiene MÁS vocales?',
+      options:[
+        {title:'Oración A tiene más',desc:'e·o·o·o·e·i·e = 7 vocales.'},
+        {title:'Oración B tiene más',desc:'u·e·o·a·a·u·e·e = 8 vocales. ¡Gana B!'},
+        {title:'Las dos tienen igual',desc:'Cuenta de nuevo con cuidado.'},
+        {title:'Ninguna tiene vocales',desc:'Toda oración tiene vocales.'}
+      ],
+      correct:1,
+      explanation:'¡Brillante! La oración B tiene 8 vocales (u·e·o·a·a·u·e·e) y la A tiene 7. ¡B gana por 1!',
+      remember:'Contar vocales te ayuda a dividir palabras en sílabas.',
+      goal:'Comparar cantidad de vocales entre oraciones.'
+    }
+  ]
+},
+
+2:{
+  name:'PalabraMágica',icon:'📝',
+  bg:{bg:'linear-gradient(135deg,#1a0800,#2d0f00)',c1:'rgba(255,112,67,.18)',c2:'rgba(191,54,12,.12)'},
+  lesson:{
+    badge:'📝 MUNDO 2 — PalabraMágica',
+    title:'Sílabas y Separación',
+    text:'Una sílaba es el golpe de voz que damos al pronunciar una palabra. Cada sílaba tiene siempre al menos una vocal. Para contar sílabas, di la palabra despacio y da una palmada por cada golpe de voz. La sílaba que suena más fuerte se llama sílaba tónica.',
+    key:'🔑 Truco: ¡Da palmadas mientras dices la palabra! Cada palmada = una sílaba.',
+    concepts:[
+      {title:'☝️ Monosílaba',desc:'1 sílaba: SOL, PAN, LUZ, MAR, PIE.'},
+      {title:'✌️ Bisílaba',desc:'2 sílabas: CA-SA · ME-SA · LI-BRO.'},
+      {title:'🤟 Trisílaba',desc:'3 sílabas: MU-ÑE-CA · CÁ-LIZ-TO.'},
+      {title:'🖐️ Polisílaba',desc:'4+ sílabas: MA-RI-PO-SA · CA-RA-ME-LO.'}
+    ]
+  },
+  levels:[
+    {
+      mission:'¡Misión 1! Separa la palabra con palmadas.',
+      fragment:'🦋\n\nM A R I P O S A',
+      hint:'Di MA-RI-PO-SA mientras das palmadas. ¿Cuántas palmadas diste?',
+      question:'¿Cómo se separa correctamente MARIPOSA?',
+      options:[
+        {title:'MA-RI-PO-SA (4 sílabas)',desc:'¡Sí! Cuatro palmadas, cuatro sílabas.'},
+        {title:'MAR-IPO-SA (3 sílabas)',desc:'Esta separación no sigue las reglas.'},
+        {title:'MARI-POSA (2 sílabas)',desc:'Dos palmadas no es suficiente.'},
+        {title:'M-A-R-I-P-O-S-A (8)',desc:'Eso separa letras, no sílabas.'}
+      ],
+      correct:0,
+      explanation:'¡Correcto! MA-RI-PO-SA tiene 4 sílabas. Es una palabra polisílaba. ¡4 palmadas!',
+      remember:'Cada palmada = una sílaba.',
+      goal:'Separar correctamente una palabra en sílabas.'
+    },
+    {
+      mission:'¡Misión 2! Clasifica según sus sílabas.',
+      fragment:'☀️\n\n    S O L',
+      hint:'Di "SOL" en voz alta. ¿Cuántos golpecitos de voz escuchas?',
+      question:'¿Cómo se clasifica la palabra SOL?',
+      options:[
+        {title:'Monosílaba ☝️',desc:'¡SOL tiene 1 sola sílaba!'},
+        {title:'Bisílaba ✌️',desc:'Las bisílabas tienen 2 sílabas como CA-SA.'},
+        {title:'Trisílaba 🤟',desc:'Las trisílabas tienen 3 como MU-ÑE-CA.'},
+        {title:'Polisílaba 🖐️',desc:'Las polisílabas tienen 4 o más sílabas.'}
+      ],
+      correct:0,
+      explanation:'¡Exacto! SOL es monosílaba. Solo tiene 1 sílaba y 1 vocal. ¡Una sola palmada!',
+      remember:'Mono = uno. Bi = dos. Tri = tres. Poli = muchos.',
+      goal:'Reconocer palabras monosílabas.'
+    },
+    {
+      mission:'¡Misión 3! ¡El contador de sílabas!',
+      fragment:'🍬\n\n  C A R A M E L O',
+      hint:'CA · RA · ME · LO → ¡da palmadas mientras lo dices!',
+      question:'¿Cuántas sílabas tiene CARAMELO?',
+      options:[
+        {title:'2 sílabas',desc:'No, tiene más. Vuelve a contar.'},
+        {title:'3 sílabas',desc:'Casi, pero te faltó una.'},
+        {title:'4 sílabas ✅',desc:'CA-RA-ME-LO = ¡cuatro palmadas!'},
+        {title:'5 sílabas',desc:'Te pasaste de palmadas.'}
+      ],
+      correct:2,
+      explanation:'¡Perfecto! CA-RA-ME-LO tiene 4 sílabas. Es polisílaba. ¡Cuatro palmadas exactas!',
+      remember:'Da palmadas mientras pronuncias: cada palmada es una sílaba.',
+      goal:'Contar sílabas con apoyo rítmico.'
+    },
+    {
+      mission:'¡Misión 4! La sílaba TÓNICA.',
+      fragment:'🏠\n\nCA - SA\n\n¿Cuál sílaba suena MÁS FUERTE?',
+      hint:'Di "CA-sa" y luego "ca-SA". ¿Cuál suena más fuerte de forma natural?',
+      question:'¿Cuál es la sílaba tónica de CASA?',
+      options:[
+        {title:'CA (primera) 🔊',desc:'¡CA-sa! La fuerza cae en CA.'},
+        {title:'SA (segunda)',desc:'ca-SA no suena natural en español.'},
+        {title:'Las dos por igual',desc:'Siempre una suena más fuerte.'},
+        {title:'Ninguna es tónica',desc:'Toda palabra tiene una sílaba tónica.'}
+      ],
+      correct:0,
+      explanation:'¡Muy bien! La sílaba tónica de CASA es CA. Decimos CA-sa, no ca-SA. La fuerza va en la primera.',
+      remember:'Sílaba tónica = la que pronunciamos con más fuerza.',
+      goal:'Identificar la sílaba tónica de una bisílaba.'
+    },
+    {
+      mission:'¡Misión final del Mundo 2! El gran reto.',
+      fragment:'🐘\n\n  E L E F A N T E',
+      hint:'E-LE-FAN-TE → busca las vocales y separa en grupos de sonido.',
+      question:'¿Cuál es la separación CORRECTA de ELEFANTE?',
+      options:[
+        {title:'EL-EF-AN-TE',desc:'Esta separación rompe mal las sílabas.'},
+        {title:'E-LE-FAN-TE ✅',desc:'¡Correcto! Cuatro sílabas bien separadas.'},
+        {title:'ELE-FAN-TE',desc:'Solo 3 partes: la primera no está bien.'},
+        {title:'ELEF-ANTE',desc:'Esta separación no respeta las reglas.'}
+      ],
+      correct:1,
+      explanation:'¡Fantástico! E-LE-FAN-TE tiene 4 sílabas. La F va con la siguiente vocal (FAN), no con la anterior.',
+      remember:'Las consonantes entre vocales generalmente van con la vocal siguiente.',
+      goal:'Aplicar reglas de separación silábica correctamente.'
+    }
+  ]
+},
+
+3:{
+  name:'ColorPalabras',icon:'🎨',
+  bg:{bg:'linear-gradient(135deg,#1a0015,#2d0025)',c1:'rgba(236,64,122,.18)',c2:'rgba(171,71,188,.15)'},
+  lesson:{
+    badge:'🎨 MUNDO 3 — ColorPalabras',
+    title:'Sustantivos, Verbos y Adjetivos',
+    text:'Las palabras tienen roles distintos en las oraciones. Los sustantivos nombran a personas, animales o cosas. Los verbos expresan las acciones que hacemos o lo que nos pasa. Los adjetivos describen cómo son las cosas. ¡Cada tipo de palabra es un color diferente en el lenguaje!',
+    key:'🔑 Truco rápido: ¿Nombra? (sustantivo) ¿Hace acción? (verbo) ¿Describe? (adjetivo)',
+    concepts:[
+      {title:'🟦 Sustantivo',desc:'Nombra: perro, niña, mesa, ciudad, amor.'},
+      {title:'🟥 Verbo',desc:'Acción o estado: corre, come, es, duerme.'},
+      {title:'🟨 Adjetivo',desc:'Describe: rojo, grande, bonito, rápido.'},
+      {title:'🟩 Artículo',desc:'Acompaña al sustantivo: el, la, los, un, una.'}
+    ]
+  },
+  levels:[
+    {
+      mission:'¡Misión 1! Identifica el tipo de palabra.',
+      fragment:'"El 🐕 perro corre por el parque."\n\n¿Qué tipo de palabra es PERRO?',
+      hint:'¿PERRO nombra un ser, expresa una acción o describe algo?',
+      question:'¿Qué categoría es la palabra PERRO?',
+      options:[
+        {title:'🟥 Verbo',desc:'Los verbos son acciones: corre, salta, come.'},
+        {title:'🟨 Adjetivo',desc:'Los adjetivos describen: grande, bonito.'},
+        {title:'🟦 Sustantivo ✅',desc:'PERRO nombra a un animal. ¡Es sustantivo!'},
+        {title:'🟩 Artículo',desc:'El artículo sería "el" o "un", no perro.'}
+      ],
+      correct:2,
+      explanation:'¡Correcto! PERRO es un sustantivo porque nombra a un animal. Los sustantivos nombran seres y cosas.',
+      remember:'Sustantivo = nombre de persona, animal o cosa.',
+      goal:'Identificar sustantivos en oraciones sencillas.'
+    },
+    {
+      mission:'¡Misión 2! ¿Cuál es la acción?',
+      fragment:'"La niña 🏃 salta en el jardín."\n\n¿Cuál palabra expresa la ACCIÓN?',
+      hint:'¿Qué hace la niña en esta oración?',
+      question:'¿Cuál es el VERBO de la oración?',
+      options:[
+        {title:'Niña 🧒',desc:'NIÑA es sustantivo, nombra a una persona.'},
+        {title:'Salta 🏃 ✅',desc:'¡SALTA expresa la acción que realiza!'},
+        {title:'Jardín 🌸',desc:'JARDÍN es sustantivo, nombra un lugar.'},
+        {title:'La 🟩',desc:'LA es un artículo.'}
+      ],
+      correct:1,
+      explanation:'¡Muy bien! SALTA es el verbo porque expresa la acción que realiza la niña en el jardín.',
+      remember:'El verbo dice qué hace o qué le pasa al personaje.',
+      goal:'Localizar el verbo (acción) en una oración.'
+    },
+    {
+      mission:'¡Misión 3! Encuentra la descripción.',
+      fragment:'"Tengo una flor 🌸 bonita y perfumada."',
+      hint:'Los adjetivos describen CÓMO SON las cosas. ¿Qué palabras describen a la flor?',
+      question:'¿Cuáles son los ADJETIVOS de la oración?',
+      options:[
+        {title:'Tengo y flor',desc:'TENGO es verbo y FLOR es sustantivo.'},
+        {title:'Bonita y perfumada ✅',desc:'¡Ambas palabras describen cómo es la flor!'},
+        {title:'Una y flor',desc:'UNA es artículo y FLOR es sustantivo.'},
+        {title:'Solo bonita',desc:'Hay dos adjetivos en la oración.'}
+      ],
+      correct:1,
+      explanation:'¡Excelente! BONITA y PERFUMADA son adjetivos porque describen las cualidades de la flor.',
+      remember:'Los adjetivos responden: ¿Cómo es? ¿Cómo está?',
+      goal:'Reconocer adjetivos calificativos en oraciones.'
+    },
+    {
+      mission:'¡Misión 4! Completa el análisis.',
+      fragment:'"El gato 🐈 negro duerme."\n\n¿Qué tipo de palabra es NEGRO?',
+      hint:'NEGRO dice cómo es el gato. ¿Nombra, actúa o describe?',
+      question:'La palabra NEGRO es...',
+      options:[
+        {title:'🟦 Sustantivo',desc:'Los sustantivos nombran: gato, niño, casa.'},
+        {title:'🟥 Verbo',desc:'Los verbos expresan acciones: duerme, corre.'},
+        {title:'🟨 Adjetivo ✅',desc:'NEGRO describe el COLOR del gato.'},
+        {title:'🟩 Artículo',desc:'El artículo sería EL o UN.'}
+      ],
+      correct:2,
+      explanation:'¡Perfecto! NEGRO es adjetivo calificativo porque describe el color del sustantivo GATO.',
+      remember:'Los adjetivos siempre acompañan y describen a un sustantivo.',
+      goal:'Aplicar el concepto de adjetivo en contexto.'
+    },
+    {
+      mission:'¡Misión FINAL! Clasifica las tres palabras.',
+      fragment:'Analiza estas palabras:\n\n🪑 MESA    🏃 COME    🔵 PEQUEÑA',
+      hint:'MESA nombra, COME es acción, PEQUEÑA describe tamaño.',
+      question:'¿Cuál es el orden de clasificación correcto?',
+      options:[
+        {title:'Mesa=verbo, Come=sustantivo, Pequeña=adjetivo',desc:'Los roles están invertidos.'},
+        {title:'Mesa=sustantivo, Come=verbo, Pequeña=adjetivo ✅',desc:'¡Cada palabra tiene su función!'},
+        {title:'Mesa=adjetivo, Come=verbo, Pequeña=sustantivo',desc:'MESA y PEQUEÑA están intercambiadas.'},
+        {title:'Las tres son sustantivos',desc:'Solo MESA es sustantivo.'}
+      ],
+      correct:1,
+      explanation:'¡Brillante! MESA=sustantivo (nombra), COME=verbo (acción), PEQUEÑA=adjetivo (describe tamaño).',
+      remember:'Sustantivo=nombre · Verbo=acción · Adjetivo=descripción.',
+      goal:'Clasificar simultáneamente los tres tipos de palabras.'
+    }
+  ]
+},
+
+4:{
+  name:'CuentoAventura',icon:'📖',
+  bg:{bg:'linear-gradient(135deg,#001a08,#002d10)',c1:'rgba(102,187,106,.16)',c2:'rgba(38,166,91,.12)'},
+  lesson:{
+    badge:'📖 MUNDO 4 — CuentoAventura',
+    title:'Comprensión Lectora',
+    text:'Leer bien significa entender lo que el texto dice. Un buen lector presta atención a los personajes (¿quién?), el lugar (¿dónde?), las acciones (¿qué pasó?) y el mensaje final (¿qué nos enseña?). Antes de responder, siempre vuelve al texto a buscar las pistas.',
+    key:'🔑 Estrategia: Lee → busca pistas → piensa → responde. ¡La respuesta siempre está en el texto!',
+    concepts:[
+      {title:'🧑 Personaje',desc:'Quien realiza la acción: el niño, la princesa, el lobo.'},
+      {title:'📍 Lugar',desc:'Donde ocurre todo: el bosque, la escuela, la ciudad.'},
+      {title:'⚡ Acción',desc:'Lo más importante que pasa en el texto.'},
+      {title:'💡 Mensaje',desc:'La enseñanza o idea principal del texto.'}
+    ]
+  },
+  levels:[
+    {
+      mission:'¡Misión 1! Lee con atención.',
+      fragment:'"Lucía encontró un gatito perdido en la lluvia. Lo llevó a casa, lo secó con una toalla y le dio leche caliente. El gatito ronroneó feliz." 🐱',
+      hint:'¿Qué hizo Lucía con el gatito? Busca las ACCIONES en el texto.',
+      question:'¿Qué hizo Lucía con el gatito?',
+      options:[
+        {title:'Lo dejó bajo la lluvia',desc:'Relée: ¿lo dejó afuera o lo llevó adentro?'},
+        {title:'Lo cuidó y le dio leche ✅',desc:'¡Sí! Lo llevó a casa, secó y dio leche caliente.'},
+        {title:'Lo llevó al veterinario',desc:'El texto no menciona ningún veterinario.'},
+        {title:'Le puso un nombre',desc:'El texto no habla de nombres.'}
+      ],
+      correct:1,
+      explanation:'¡Excelente lector! Lucía llevó el gatito a casa, lo secó y le dio leche. Todo está en el texto.',
+      remember:'La respuesta siempre está escrita en el texto.',
+      goal:'Identificar la acción principal del personaje.'
+    },
+    {
+      mission:'¡Misión 2! ¿Dónde ocurre?',
+      fragment:'"Pedro y su abuelo caminaban por el parque. Los árboles tenían hojas de colores y las ardillas saltaban de rama en rama." 🌳',
+      hint:'Busca palabras que indiquen un LUGAR en el texto.',
+      question:'¿Dónde ocurre la historia?',
+      options:[
+        {title:'En la escuela 🏫',desc:'No hay mención de salones o profesores.'},
+        {title:'En el supermercado 🛒',desc:'El texto no habla de tiendas ni compras.'},
+        {title:'En el parque 🌳 ✅',desc:'¡El texto dice "caminaban por el parque"!'},
+        {title:'En la playa 🏖️',desc:'No hay mar ni arena en el texto.'}
+      ],
+      correct:2,
+      explanation:'¡Perfecto! El texto dice claramente: "caminaban por el parque". ¡La respuesta estaba ahí!',
+      remember:'Las palabras de lugar nos dicen el escenario de la historia.',
+      goal:'Localizar el escenario de una historia corta.'
+    },
+    {
+      mission:'¡Misión 3! El personaje principal.',
+      fragment:'"El conejo Blas vivía bajo un gran árbol. Cada mañana recogía zanahorias y las compartía con sus vecinos del bosque." 🐰',
+      hint:'¿Quién REALIZA todas las acciones del texto?',
+      question:'¿Quién es el personaje principal?',
+      options:[
+        {title:'Los vecinos del bosque',desc:'Ellos aparecen pero no son el protagonista.'},
+        {title:'El árbol grande 🌳',desc:'El árbol es un elemento del lugar, no un personaje.'},
+        {title:'El conejo Blas 🐰 ✅',desc:'¡Blas vive, recoge y comparte! Es el protagonista.'},
+        {title:'Las zanahorias 🥕',desc:'Las zanahorias son objetos, no personajes.'}
+      ],
+      correct:2,
+      explanation:'¡Excelente! El conejo Blas es el protagonista porque todas las acciones del cuento son suyas.',
+      remember:'El personaje principal es el que realiza más acciones.',
+      goal:'Identificar al protagonista de un cuento breve.'
+    },
+    {
+      mission:'¡Misión 4! El gran mensaje.',
+      fragment:'"Sofía siempre ayudaba a sus compañeros. Un día, cuando ella necesitó ayuda, todos estuvieron dispuestos a apoyarla." 🤝',
+      hint:'¿Qué nos enseña esta historia sobre ayudar?',
+      question:'¿Cuál es el MENSAJE principal del texto?',
+      options:[
+        {title:'Que Sofía era muy inteligente',desc:'El texto habla de ayuda, no de inteligencia.'},
+        {title:'Ayudar trae buenos resultados ✅',desc:'¡Sí! Sofía ayudó y luego la ayudaron a ella.'},
+        {title:'Que la tarea es muy difícil',desc:'Eso no es el mensaje central del texto.'},
+        {title:'Que los compañeros son flojos',desc:'Al contrario, todos la apoyaron.'}
+      ],
+      correct:1,
+      explanation:'¡Muy bien! El mensaje es: si ayudas a los demás, ellos te ayudarán a ti. ¡Lo que das, recibes!',
+      remember:'El mensaje es la enseñanza que el autor quiere darnos.',
+      goal:'Inferir el mensaje de un texto narrativo breve.'
+    },
+    {
+      mission:'¡Misión FINAL! Usa las pistas del texto.',
+      fragment:'"Cuando Tomás llegó a casa, su mamá olía a vainilla y había harina por toda la cocina." 🍪',
+      hint:'Harina + olor a vainilla en la cocina = ¿qué estaría haciendo la mamá?',
+      question:'¿Qué estaba haciendo probablemente la mamá?',
+      options:[
+        {title:'Pintando la cocina 🎨',desc:'La pintura no huele a vainilla ni deja harina.'},
+        {title:'Horneando o cocinando 🍪 ✅',desc:'¡Sí! Harina y vainilla = repostería.'},
+        {title:'Lavando la ropa 🧺',desc:'El texto habla de cocina y olor, no de ropa.'},
+        {title:'Durmiendo 😴',desc:'Si hay harina y olor, no estaría durmiendo.'}
+      ],
+      correct:1,
+      explanation:'¡Genial! Inferiste correctamente usando las pistas. Harina + vainilla = alguien horneando.',
+      remember:'Inferir = usar las pistas del texto para descubrir lo que no se dice.',
+      goal:'Hacer una inferencia simple a partir de pistas contextuales.'
+    }
+  ]
+},
+
+5:{
+  name:'OrtoBot',icon:'✏️',
+  bg:{bg:'linear-gradient(135deg,#100020,#1c0038)',c1:'rgba(171,71,188,.18)',c2:'rgba(106,27,154,.15)'},
+  lesson:{
+    badge:'✏️ MUNDO 5 — OrtoBot',
+    title:'Ortografía: Mayúsculas y Tildes',
+    text:'La ortografía es la forma correcta de escribir. Usamos MAYÚSCULA al inicio de una oración, en nombres propios (personas, ciudades, países) y después de un punto. La TILDE es el pequeño acento sobre algunas vocales (á, é, í, ó, ú) que indica dónde va el golpe de voz más fuerte.',
+    key:'🔑 Regla de oro: Inicio de oración → mayúscula. Nombre propio → mayúscula. Golpe de voz fuerte → tilde.',
+    concepts:[
+      {title:'📍 Mayúscula inicial',desc:'"El niño juega." → E mayúscula porque inicia la oración.'},
+      {title:'👤 Nombres propios',desc:'Colombia, Andrés, Bogotá → siempre mayúscula.'},
+      {title:'´ Tilde',desc:'Señal sobre vocal: á, é, í, ó, ú. Indica el golpe de voz.'},
+      {title:'⚡ Pares con tilde',desc:'Mamá/mama · Tú/tu · Él/el · Sí/si · Más/mas.'}
+    ]
+  },
+  levels:[
+    {
+      mission:'¡Misión 1! Elige la oración bien escrita.',
+      fragment:'¿Cuál oración tiene mayúsculas correctas?',
+      hint:'La primera letra de la oración lleva mayúscula. Los nombres comunes no.',
+      question:'¿Cuál opción está CORRECTAMENTE escrita?',
+      options:[
+        {title:'el niño juega en el parque.',desc:'Falta mayúscula al inicio de la oración.'},
+        {title:'El Niño Juega En El Parque.',desc:'Solo la primera letra lleva mayúscula.'},
+        {title:'El niño juega en el parque. ✅',desc:'¡Correcto! Mayúscula solo al inicio.'},
+        {title:'el Niño juega En el parque.',desc:'Las mayúsculas están en lugares incorrectos.'}
+      ],
+      correct:2,
+      explanation:'¡Excelente! La mayúscula va al inicio de la oración. "Niño" no es nombre propio, va en minúscula.',
+      remember:'Solo la primera letra de la oración y los nombres propios llevan mayúscula.',
+      goal:'Aplicar la norma de mayúscula inicial.'
+    },
+    {
+      mission:'¡Misión 2! Encuentra los nombres propios.',
+      fragment:'"Mi amigo carlos vive en bogotá con su familia."',
+      hint:'Los nombres de PERSONAS y CIUDADES siempre llevan mayúscula.',
+      question:'¿Qué palabras deben ir con MAYÚSCULA?',
+      options:[
+        {title:'Mi y familia',desc:'Son palabras comunes, no nombres propios.'},
+        {title:'Carlos y Bogotá ✅',desc:'¡Sí! Nombre de persona + nombre de ciudad.'},
+        {title:'Amigo y familia',desc:'Estas tampoco son nombres propios.'},
+        {title:'Solo Carlos',desc:'Bogotá también necesita mayúscula.'}
+      ],
+      correct:1,
+      explanation:'¡Perfecto! Carlos (persona) y Bogotá (ciudad) son nombres propios → siempre mayúscula.',
+      remember:'Persona + ciudad + país + río = nombre propio → mayúscula siempre.',
+      goal:'Identificar y corregir mayúsculas en nombres propios.'
+    },
+    {
+      mission:'¡Misión 3! La tilde correcta.',
+      fragment:'🌳\n\nEl nombre de este árbol grande con tronco y ramas...\n\n¿árbol o arbol?',
+      hint:'Esta palabra lleva tilde en la primera sílaba: ÁR-bol.',
+      question:'¿Cuál es la escritura CORRECTA?',
+      options:[
+        {title:'arbol',desc:'Sin tilde, la palabra no está bien escrita en español.'},
+        {title:'arból',desc:'La tilde está en la sílaba incorrecta (la última).'},
+        {title:'árbol ✅',desc:'¡Correcto! La tilde va sobre la Á: ÁR-bol.'},
+        {title:'Árbol (con mayúscula)',desc:'Árbol no es nombre propio, va en minúscula.'}
+      ],
+      correct:2,
+      explanation:'¡Muy bien! ÁRBOL lleva tilde en la Á porque la fuerza de voz cae en ÁR: ÁR-bol.',
+      remember:'La tilde siempre va sobre la vocal de la sílaba más fuerte.',
+      goal:'Identificar la posición correcta de la tilde.'
+    },
+    {
+      mission:'¡Misión 4! Palabras que cambian con la tilde.',
+      fragment:'Mi ___ se llama Lucía.\n\n(La persona que me dio la vida)\n\n¿mamá o mama?',
+      hint:'Mamá (con tilde) = madre. Mama (sin tilde) = amamantar.',
+      question:'¿Qué palabra completa correctamente la oración?',
+      options:[
+        {title:'mama (sin tilde)',desc:'Sin tilde, "mama" es una acción (amamantar).'},
+        {title:'Mamá (mayúscula)',desc:'No es necesaria la mayúscula en medio de oración.'},
+        {title:'mamá (con tilde) ✅',desc:'¡Correcto! Con tilde = madre. Sin tilde = acción.'},
+        {title:'MAMÁ (todo mayúscula)',desc:'Las mayúsculas en medio de oración no son correctas.'}
+      ],
+      correct:2,
+      explanation:'¡Excelente! MAMÁ lleva tilde porque la fuerza va en la última sílaba: ma-MÁ.',
+      remember:'La tilde puede cambiar el significado: mamá ≠ mama.',
+      goal:'Distinguir palabras que cambian de significado con la tilde.'
+    },
+    {
+      mission:'¡Misión FINAL! Corrige todo el texto.',
+      fragment:'"ayer, mi amiga sofia y yo fuimos al rio magdalena en colombia. fue muy divertido."',
+      hint:'Busca: ¿dónde inicia la oración? ¿cuáles son nombres propios?',
+      question:'¿Cuáles palabras necesitan MAYÚSCULA?',
+      options:[
+        {title:'Solo "ayer"',desc:'Hay más palabras que necesitan mayúscula.'},
+        {title:'Ayer, Sofía, Río Magdalena, Colombia ✅',desc:'¡Correcto! Inicio + todos los nombres propios.'},
+        {title:'Ayer, amiga, río',desc:'AMIGA y RÍO no son nombres propios.'},
+        {title:'Todo va en minúscula',desc:'La ortografía exige ciertas mayúsculas.'}
+      ],
+      correct:1,
+      explanation:'¡Brillante! Ayer (inicio), Sofía (persona), Río Magdalena y Colombia (lugares) llevan mayúscula.',
+      remember:'Inicio de oración + nombres de personas, ríos, ciudades y países.',
+      goal:'Corregir un texto con múltiples errores de mayúsculas.'
+    }
+  ]
+},
+
+6:{
+  name:'HablaClaro',icon:'🗣️',
+  bg:{bg:'linear-gradient(135deg,#001520,#002535)',c1:'rgba(38,198,218,.18)',c2:'rgba(0,151,167,.12)'},
+  lesson:{
+    badge:'🗣️ MUNDO 6 — HablaClaro',
+    title:'Signos de Puntuación',
+    text:'Los signos de puntuación son señales que organizan el texto y nos dicen cómo leerlo. Sin ellos, sería imposible saber dónde termina una idea y dónde empieza otra. El punto cierra oraciones, la coma hace pausas, los signos de pregunta e exclamación expresan intención.',
+    key:'🔑 Sin signos de puntuación, leer sería como caminar en la oscuridad sin linterna.',
+    concepts:[
+      {title:'· Punto (.)',desc:'Termina una oración. Después va mayúscula.'},
+      {title:'· Coma (,)',desc:'Pausa breve. Separa elementos de una lista.'},
+      {title:'· ¿? Pregunta',desc:'Encierra una pregunta: ¿Cómo te llamas?'},
+      {title:'· ¡! Exclamación',desc:'Expresa emoción, sorpresa o llamado: ¡Bravo!'}
+    ]
+  },
+  levels:[
+    {
+      mission:'¡Misión 1! Identifica el signo correcto.',
+      fragment:'___ Cómo te llamas ___\n\n(Esta oración hace una PREGUNTA)',
+      hint:'Las preguntas en español llevan signo de apertura Y de cierre.',
+      question:'¿Qué signos van al inicio y al final?',
+      options:[
+        {title:'¡ ... ! (exclamación)',desc:'Los signos de exclamación son para emoción.'},
+        {title:'. ... . (punto)',desc:'El punto cierra oraciones pero no indica pregunta.'},
+        {title:'¿ ... ? (interrogación) ✅',desc:'¡Sí! Las preguntas llevan ¿ al inicio y ? al final.'},
+        {title:'No necesita signos',desc:'Toda pregunta en español necesita los signos.'}
+      ],
+      correct:2,
+      explanation:'¡Perfecto! Las preguntas en español siempre llevan ¿ al principio y ? al final: ¿Cómo te llamas?',
+      remember:'¡Español es especial! Las preguntas y exclamaciones abren Y cierran con su signo.',
+      goal:'Identificar el uso de los signos de interrogación.'
+    },
+    {
+      mission:'¡Misión 2! Coloca el punto en su lugar.',
+      fragment:'"El perro ladra fuerte la gata duerme tranquila"\n\n¿Dónde va el punto?',
+      hint:'Hay DOS oraciones completas juntas. ¿Dónde termina la primera?',
+      question:'¿Dónde debe ir el PUNTO para separar las ideas?',
+      options:[
+        {title:'Después de "fuerte" ✅',desc:'"El perro ladra fuerte." y "La gata duerme tranquila."'},
+        {title:'Después de "perro"',desc:'El punto no separaría bien las dos ideas.'},
+        {title:'No necesita punto',desc:'Sin punto, las dos oraciones se confunden.'},
+        {title:'Después de "tranquila" solo',desc:'Falta el punto entre las dos oraciones también.'}
+      ],
+      correct:0,
+      explanation:'¡Muy bien! Después de "fuerte" va el punto: "El perro ladra fuerte. La gata duerme tranquila."',
+      remember:'El punto separa ideas completas. Después del punto → mayúscula.',
+      goal:'Usar el punto para separar dos oraciones.'
+    },
+    {
+      mission:'¡Misión 3! Las comas en la lista.',
+      fragment:'"Compré manzanas peras uvas y bananos en el mercado." 🍎🍐🍇🍌',
+      hint:'Cuando listamos varias cosas, ponemos coma entre cada una (excepto antes de "y").',
+      question:'¿Cómo queda CORRECTAMENTE la oración?',
+      options:[
+        {title:'"...manzanas, peras, uvas y bananos." ✅',desc:'¡Correcto! Coma entre elementos, no antes de "y".'},
+        {title:'"...manzanas, peras, uvas, y, bananos."',desc:'Sobran comas, especialmente antes de "y".'},
+        {title:'"...manzanas peras uvas y bananos."',desc:'Sin comas, la lista es difícil de leer.'},
+        {title:'"...manzanas. Peras. Uvas y bananos."',desc:'Los puntos separan demasiado una lista.'}
+      ],
+      correct:0,
+      explanation:'¡Excelente! La coma separa los elementos de una lista. Antes del último "y" NO va coma.',
+      remember:'Lista: cosa, cosa, cosa y cosa (sin coma antes del último "y").',
+      goal:'Aplicar el uso de la coma en enumeraciones.'
+    },
+    {
+      mission:'¡Misión 4! La emoción tiene signos.',
+      fragment:'Alguien llama a su amigo desde lejos con urgencia:\n\n___ Ven acá, rápido ___',
+      hint:'Hay emoción y urgencia en la expresión. ¿Qué signos expresan eso?',
+      question:'¿Qué signos de puntuación corresponden?',
+      options:[
+        {title:'¿ ... ? (interrogación)',desc:'Los de interrogación son para preguntas.'},
+        {title:'¡ ... ! (exclamación) ✅',desc:'¡Correcto! El llamado con urgencia usa exclamación.'},
+        {title:'. ... . (puntos)',desc:'El punto no expresa urgencia ni emoción.'},
+        {title:'No necesita signos',desc:'La emoción en el texto sí se marca con signos.'}
+      ],
+      correct:1,
+      explanation:'¡Genial! Los signos ¡...! expresan emoción, urgencia, sorpresa o llamado fuerte.',
+      remember:'¡...! = emoción · sorpresa · llamado · alegría fuerte.',
+      goal:'Reconocer el contexto de uso de la exclamación.'
+    },
+    {
+      mission:'¡MISIÓN FINAL! El Gran Maestro de Puntuación.',
+      fragment:'A) "¡Qué día tan bonito! El sol brilla, los pájaros cantan y hay flores."\n\nB) "que día tan bonito el sol brilla los pájaros cantan y hay flores"',
+      hint:'Compara los signos de puntuación de cada versión. ¿Cuál está bien escrita?',
+      question:'¿Cuál versión está MEJOR puntuada?',
+      options:[
+        {title:'La versión A ✅',desc:'¡Sí! Tiene ¡!, punto, comas y mayúsculas correctas.'},
+        {title:'La versión B',desc:'No tiene ningún signo de puntuación ni mayúscula.'},
+        {title:'Las dos están igual',desc:'Son muy diferentes en puntuación.'},
+        {title:'Ninguna está bien',desc:'La versión A tiene puntuación totalmente correcta.'}
+      ],
+      correct:0,
+      explanation:'¡CAMPEÓN! La versión A usa ¡!, punto y comas correctamente. La B no tiene ningún signo.',
+      remember:'Los signos de puntuación hacen el texto claro, ordenado y expresivo.',
+      goal:'Evaluar el uso global de la puntuación en un texto.'
+    }
+  ]
+}
+}; // fin WORLDS
+
+// ============================================================
+// AUDIO — Web Audio API
+// ============================================================
+function getAudio(){
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+function tone(f,d,t='sine',v=.15){
+  if(!soundOn) return;
+  try{
+    const ctx=getAudio(),o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.type=t;o.frequency.value=f;
+    g.gain.setValueAtTime(v,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);
+    o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+function sndWelcome(){tone(523,.1);setTimeout(()=>tone(659,.1),120);setTimeout(()=>tone(784,.2),240);}
+function sndStart(){tone(440,.08);setTimeout(()=>tone(554,.08),90);setTimeout(()=>tone(659,.08),180);setTimeout(()=>tone(880,.22),270);}
+function sndSelect(){tone(660,.08,'sine',.1);}
+function sndCorrect(){tone(784,.1);setTimeout(()=>tone(988,.1),120);setTimeout(()=>tone(1175,.25),240);}
+function sndWrong(){tone(180,.3,'sawtooth',.12);}
+function sndAlert(){tone(440,.08,'square',.08);setTimeout(()=>tone(440,.08,'square',.08),180);}
+function sndComplete(){
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.2),i*140));
+}
+function toggleSound(){
+  soundOn=!soundOn;
+  document.querySelector('.btn-icon[title="Sonido"]').textContent=soundOn?'🔊':'🔇';
+}
+
+// ============================================================
+// STARS CANVAS
+// ============================================================
+(function initStars(){
+  const c=document.getElementById('starCanvas');
+  const ctx=c.getContext('2d');
+  let stars=[];
+  function resize(){c.width=innerWidth;c.height=innerHeight;createStars();}
+  function createStars(){
+    stars=[];
+    for(let i=0;i<160;i++){
+      stars.push({x:Math.random()*c.width,y:Math.random()*c.height,
+        r:Math.random()*1.5+.3,a:Math.random(),da:(.002+Math.random()*.003)*(Math.random()<.5?1:-1)});
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    stars.forEach(s=>{
+      s.a+=s.da;if(s.a>1||s.a<0)s.da*=-1;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${s.a*0.6})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize();window.addEventListener('resize',resize);draw();
+})();
+
+// ============================================================
+// FLOATIES
+// ============================================================
+const FLOATY_SETS = {
+  1:['🔤','A','E','I','O','U','✨','📝','🔡'],
+  2:['📝','✂️','🎵','syllable','📖','💫','🎶'],
+  3:['🎨','🟦','🟥','🟨','✏️','🌈','🖊️'],
+  4:['📖','🔍','💡','🤔','📚','💬','🧩'],
+  5:['✏️','á','é','í','ó','ú','📖','🏆'],
+  6:['¡','!','¿','?','.',',','💬','🗣️']
+};
+function spawnFloaties(worldId){
+  clearInterval(window._floatyInt);
+  const syms = FLOATY_SETS[worldId]||FLOATY_SETS[1];
+  window._floatyInt = setInterval(()=>{
+    const el=document.createElement('div');
+    el.className='floaty';
+    el.textContent=syms[Math.floor(Math.random()*syms.length)];
+    el.style.left=`${Math.random()*96}vw`;
+    el.style.bottom='-40px';
+    el.style.fontSize=`${16+Math.random()*22}px`;
+    el.style.animationDuration=`${10+Math.random()*10}s`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),22000);
+  },900);
+}
+
+// ============================================================
+// CONFETTI
+// ============================================================
+function confetti(){
+  const colors=['#FFD700','#FF6EB4','#4FC3F7','#26C6DA','#CE93D8','#69F0AE','#FFB74D'];
+  for(let i=0;i<80;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.cssText=`left:${Math.random()*100}vw;top:-15px;width:${7+Math.random()*9}px;height:${7+Math.random()*9}px;background:${colors[~~(Math.random()*colors.length)]};animation-duration:${1.3+Math.random()*1.2}s;border-radius:${Math.random()>.5?'50%':'3px'}`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),2600);
+  }
+}
+
+// ============================================================
+// NAVEGACIÓN
+// ============================================================
+function $(id){return document.getElementById(id);}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active');});
+  const s=$(id);s.classList.add('active');s.classList.add('screen-enter');
+  setTimeout(()=>s.classList.remove('screen-enter'),600);
+}
+
+// ============================================================
+// WELCOME → MAPA
+// ============================================================
+function enterGame(){
+  const inp=$('nameInput').value.trim();
+  if(!inp){$('nameInput').focus();$('nameInput').style.borderColor='#EF5350';setTimeout(()=>$('nameInput').style.borderColor='',1000);return;}
+  playerName=inp;
+  sndWelcome();
+  $('greetingText').textContent=`¡Hola, ${playerName}! 👋`;
+  updateMap();
+  showScreen('map');
+  spawnFloaties(1);
+}
+
+// ============================================================
+// ACTUALIZAR MAPA
+// ============================================================
+function updateMap(){
+  // Unlock worlds
+  for(let w=2;w<=6;w++){
+    const lock=$(`lock${w}`);
+    if(lock) lock.style.display = unlocked>=w ? 'none':'flex';
+  }
+  // Total score
+  $('totalScore').textContent = Object.values(worldScores).reduce((a,b)=>a+b,0);
+  $('worldsUnlocked').textContent = unlocked;
+  const done = Object.values(worldDone).filter(Boolean).length;
+  $('worldsDone').textContent = done;
+  // Stars
+  for(let w=1;w<=6;w++){
+    const el=$(`stars${w}`);
+    if(!el) continue;
+    if(worldDone[w]){
+      const pts=worldScores[w];
+      const st = pts>=500?5:pts>=400?4:pts>=300?3:pts>=200?2:1;
+      el.textContent='⭐'.repeat(st)+'☆'.repeat(5-st);
+    } else {
+      el.textContent='☆☆☆☆☆';
+    }
+  }
+}
+
+function openWorld(w){
+  if(w>unlocked){
+    // shake animation
+    const node=$(`node${w}`);
+    if(node){node.style.animation='wrongShake .4s ease';setTimeout(()=>node.style.animation='',500);}
+    return;
+  }
+  currentWorld=w;currentLevel=0;score=0;lives=MAX_LIVES;selOption=null;
+  const wd=WORLDS[w];
+  const ls=wd.lesson;
+  $('lessonBadge').textContent=ls.badge;
+  $('lessonBadge').style.cssText=`background:var(--w${w}bg2,rgba(255,255,255,.08));border-color:var(--w${w}c,rgba(255,255,255,.2))`;
+  $('lessonIcon').textContent=wd.icon;
+  $('lessonTitle').textContent=ls.title;
+  $('lessonText').textContent=ls.text;
+  $('lessonKey').innerHTML='<strong>'+ls.key+'</strong>';
+  $('lessonConcepts').innerHTML=ls.concepts.map(c=>`<div class="concept-item"><h4>${c.title}</h4><p>${c.desc}</p></div>`).join('');
+  showScreen('lesson');
+  spawnFloaties(w);
+}
+
+function goMap(){
+  clearTimer();hideFeedback();
+  $('worldComplete').classList.remove('show');
+  showScreen('map');updateMap();
+  spawnFloaties(1);
+}
+
+// ============================================================
+// JUEGO
+// ============================================================
+function startGame(){
+  setWorldBg(currentWorld);
+  showScreen('game');
+  sndStart();
+  loadLevel();
+}
+
+function setWorldBg(w){
+  const bg=WORLDS[w].bg;
+  const el=$('worldBg');
+  el.style.background=bg.bg;
+  el.style.setProperty('--gcolor1',bg.c1);
+  el.style.setProperty('--gcolor2',bg.c2);
+}
+
+function loadLevel(){
+  clearTimer();
+  selOption=null;
+  const wd=WORLDS[currentWorld];
+  const lv=wd.levels[currentLevel];
+  $('hudWorld').textContent=`${wd.icon} ${wd.name} — Nivel ${currentLevel+1}`;
+  $('hudLevelNum').textContent=`${currentLevel+1}/${wd.levels.length}`;
+  $('hudProgress').style.width=`${((currentLevel+1)/wd.levels.length)*100}%`;
+  $('scoreDisp').textContent=score;
+  renderLives();
+  $('missionLabel').textContent=`🎯 Misión ${currentLevel+1}`;
+  $('missionText').textContent=lv.mission;
+  $('fragmentDisplay').textContent=lv.fragment;
+  $('hintStrip').innerHTML=`💡 <strong>Pista:</strong> ${lv.hint}`;
+  $('questionText').textContent=lv.question;
+  $('rememberText').textContent=lv.remember||'Lee con atención antes de responder.';
+  $('goalText').textContent=lv.goal||'Identificar el concepto y elegir la mejor respuesta.';
+  const og=$('optionsGrid');og.innerHTML='';
+  lv.options.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.innerHTML=`<div class="option-letter">${LETTERS[i]}</div><div class="option-content"><div class="option-title">${opt.title}</div><div class="option-desc">${opt.desc}</div></div>`;
+    btn.onclick=()=>pickOption(i,btn);
+    og.appendChild(btn);
+  });
+  startTimer();
+}
+
+function pickOption(i,btn){
+  selOption=i;sndSelect();
+  document.querySelectorAll('.option-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  // Particle burst on select
+  burst(btn);
+}
+
+function burst(el){
+  const r=el.getBoundingClientRect();
+  const cx=r.left+r.width/2;const cy=r.top+r.height/2;
+  for(let i=0;i<8;i++){
+    const p=document.createElement('div');p.className='particle';
+    p.style.cssText=`left:${cx}px;top:${cy}px;width:8px;height:8px;background:var(--gold);animation-duration:.6s;animation-delay:${i*.04}s;`;
+    document.body.appendChild(p);setTimeout(()=>p.remove(),700);
+  }
+}
+
+function clearSel(){
+  selOption=null;
+  document.querySelectorAll('.option-btn').forEach(b=>b.classList.remove('selected','correct','wrong'));
+}
+
+function checkAnswer(){
+  if(selOption===null){
+    $('hintStrip').innerHTML='⚠️ <strong>¡Elige una opción primero!</strong>';
+    $('hintStrip').style.borderColor='var(--orange)';
+    setTimeout(()=>{$('hintStrip').style.borderColor='';},1000);
+    return;
+  }
+  clearTimer();
+  const lv=WORLDS[currentWorld].levels[currentLevel];
+  const btns=document.querySelectorAll('.option-btn');
+  btns.forEach((b,i)=>{
+    b.classList.remove('correct','wrong','selected');
+    if(i===lv.correct) b.classList.add('correct');
+    if(i===selOption && i!==lv.correct) b.classList.add('wrong');
+  });
+  if(selOption===lv.correct){
+    score+=100;worldScores[currentWorld]+=100;
+    sndCorrect();confetti();
+    $('scoreDisp').textContent=score;
+    const isLast=currentLevel===WORLDS[currentWorld].levels.length-1;
+    if(isLast){
+      setTimeout(()=>showWorldComplete(),800);
+    } else {
+      showFeedback(true,lv.explanation,'+100 puntos ⭐');
+    }
+  } else {
+    lives--;renderLives();sndWrong();
+    if(lives<=0){
+      showFeedback(false,lv.explanation,'💀 Sin vidas','dead');
+    } else {
+      showFeedback(false,lv.explanation,`Perdiste una vida. Te quedan: ${'❤️'.repeat(lives)}`);
+    }
+  }
+}
+
+function showFeedback(ok,explanation,extra,mode){
+  const ov=$('feedbackOverlay');
+  $('fbEmoji').textContent=ok?'🎉':'😅';
+  const h=$('fbHeading');
+  h.textContent=ok?`¡Correcto, ${playerName}!`:'¡Casi! Inténtalo de nuevo.';
+  h.className='fb-heading '+(ok?'correct-h':'wrong-h');
+  $('fbPoints').textContent=extra;
+  $('fbExplanation').textContent=explanation;
+  const nb=$('btnNext');const rb=$('btnRetry');
+  if(mode==='dead'){
+    nb.textContent='🗺️ Volver al mapa';nb.onclick=()=>{hideFeedback();goMap();};
+    rb.style.display='none';
+  } else if(ok){
+    nb.textContent='Siguiente nivel ➡️';nb.onclick=nextLevel;
+    rb.style.display='none';
+  } else {
+    nb.style.display='none';
+    rb.style.display='inline-flex';
+    rb.onclick=retryLevel;
+    setTimeout(()=>{nb.style.display='inline-flex';nb.textContent='Ver respuesta ➡️';nb.onclick=nextLevel;},3000);
+  }
+  ov.classList.add('show');
+}
+
+function hideFeedback(){
+  $('feedbackOverlay').classList.remove('show');
+  $('btnNext').style.display='inline-flex';
+  $('btnRetry').style.display='inline-flex';
+  $('btnNext').onclick=nextLevel;
+}
+
+function nextLevel(){
+  hideFeedback();currentLevel++;
+  if(currentLevel>=WORLDS[currentWorld].levels.length){
+    showWorldComplete();return;
+  }
+  loadLevel();
+}
+
+function retryLevel(){hideFeedback();loadLevel();}
+
+function showWorldComplete(){
+  worldDone[currentWorld]=true;
+  if(currentWorld<6) unlocked=Math.max(unlocked,currentWorld+1);
+  sndComplete();confetti();
+  $('wcTitle').textContent=`¡${WORLDS[currentWorld].name} Completado!`;
+  $('wcScore').textContent=`${playerName} obtuvo ${worldScores[currentWorld]} puntos`;
+  $('worldComplete').classList.add('show');
+  // mega confetti
+  setTimeout(confetti,600);setTimeout(confetti,1200);
+}
+
+function returnToMap(){
+  $('worldComplete').classList.remove('show');
+  goMap();
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function startTimer(){
+  timeLeft=LEVEL_TIME;updateTimerUI();
+  timerInt=setInterval(()=>{
+    timeLeft--;updateTimerUI();
+    if(timeLeft<=5&&timeLeft>0) sndAlert();
+    if(timeLeft<=0){
+      clearTimer();lives--;renderLives();sndWrong();
+      const lv=WORLDS[currentWorld].levels[currentLevel];
+      if(lives<=0){
+        showFeedback(false,'⏰ ¡Se acabó el tiempo! '+lv.explanation,'💀 Sin vidas','dead');
+      } else {
+        showFeedback(false,'⏰ ¡Se acabó el tiempo! '+lv.explanation,`Te queda: ${'❤️'.repeat(lives)}`);
+      }
+    }
+  },1000);
+}
+
+function clearTimer(){clearInterval(timerInt);timerInt=null;}
+
+function updateTimerUI(){
+  $('timerNum').textContent=timeLeft;
+  const pct=timeLeft/LEVEL_TIME*100;
+  const bar=$('timerBar');
+  bar.style.width=pct+'%';
+  if(pct>60) bar.style.background='linear-gradient(90deg,#69F0AE,#26C6DA)';
+  else if(pct>30) bar.style.background='linear-gradient(90deg,#FFD700,#FFB74D)';
+  else bar.style.background='linear-gradient(90deg,#EF5350,#FF6EB4)';
+}
+
+function renderLives(){
+  $('livesDisp').textContent='❤️'.repeat(lives)+'🖤'.repeat(Math.max(0,MAX_LIVES-lives));
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderLives();updateTimerUI();
+// Focus name input
+setTimeout(()=>{const i=$('nameInput');if(i)i.focus();},400);
+// Enter key on welcome
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && $('welcome').classList.contains('active')) enterGame();
+});
+</script>
+</body>
+</html>
